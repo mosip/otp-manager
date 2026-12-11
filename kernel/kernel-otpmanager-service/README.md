@@ -17,16 +17,17 @@ and mvn version - 3.9.6.
     $ docker build -f Dockerfile
     ```
 ## Configuration
-Kernel OTP Manager uses the following configuration files that are accessible in this [repository](https://github.com/mosip/mosip-config/tree/master).
-Please refer to the required released tagged version for configuration.
-1. [Configuration-Application](https://github.com/mosip/mosip-config/blob/master/application-default.properties)
-2. [Configuration-Kernel](https://github.com/mosip/mosip-config/blob/master/kernel-default.properties)
+Application settings for a non-local profile come from the config server
+(`application-default.properties` and `kernel-default.properties` for the
+released tag). The `local` profile uses `src/main/resources/application-local.properties`.
 
 ## Deploy
-To deploy Commons services on Kubernetes cluster using Dockers refer to [Sandbox Deployment](https://docs.mosip.io/1.2.0/deploymentnew/v3-installation).
- 
+Helm charts are under `helm/otpmanager`. Container build uses the Dockerfile in this module.
+
 ## Test
-Automated functional tests available in [Functional Tests repo](https://github.com/mosip/mosip-functional-tests).
+```
+mvn test -Dgpg.skip=true
+```
 
 ## APIs
 API documentation is available [here](https://mosip.github.io/documentation/1.2.0/kernel-otpmanager-service.html).

@@ -1,7 +1,7 @@
 # otpmanager 
 
 ## Overview
-Refer [Commons](https://docs.mosip.io/1.2.0/modules/commons).
+Installs the OTP Manager service into the cluster.
 
 ## Install 
 ```

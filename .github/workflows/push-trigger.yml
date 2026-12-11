@@ -20,6 +20,7 @@ on:
       - 1.*
       - develop*
       - MOSIP*
+      - issue*
 
 jobs:
   build-maven-otp-manager:
@@ -27,6 +28,10 @@ jobs:
     with:
       SERVICE_LOCATION: ./kernel/kernel-otpmanager-service
       BUILD_ARTIFACT: otp-manager
+      # Boot 4 removed fully-executable JARs (no Unix +x bit). Kattu's default zip
+      # step only packs -executable JARs; list the deployable fat JAR here so the
+      # otp-manager artifact is uploaded for docker-build.
+      MAVEN_NON_EXEC_ARTIFACTS: kernel-otpmanager-service.jar
     secrets:
       OSSRH_USER: ${{ secrets.OSSRH_USER }}
       OSSRH_SECRET: ${{ secrets.OSSRH_SECRET }}
@@ -57,7 +62,7 @@ jobs:
             SERVICE_NAME: 'kernel-otpmanager-service'
             BUILD_ARTIFACT: 'otp-manager'
       fail-fast: false
-    uses: mosip/kattu/.github/workflows/docker-build.yml@master
+    uses: mosip/kattu/.github/workflows/docker-build.yml@master-java21
     name: ${{ matrix.SERVICE_NAME }}
     with:
       SERVICE_LOCATION: ${{ matrix.SERVICE_LOCATION }}

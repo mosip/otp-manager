@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2018-2026 MOSIP.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 
 package io.mosip.kernel.otpmanager.constant;
 
@@ -15,7 +22,7 @@ public enum OtpErrorConstants {
 	OTP_VAL_ILLEGAL_KEY_INPUT("KER-OTV-002", "Length of key should be in the range of 3-64."),
 	OTP_VAL_INVALID_OTP_INPUT("KER-OTV-003", "OTP can't be empty or null."),
 	OTP_VAL_ILLEGAL_OTP_INPUT("KER-OTV-004",
-			"OTP consists of only numeric characters. No other characters is allowed."),
+			"OTP length or characters do not match the configured OTP format."),
 	OTP_VAL_KEY_NOT_FOUND("KER-OTV-005", "Validation can't be performed against this key. Generate OTP first."),
 	INTERNAL_SERVER_ERROR("KER-OTV-500", "Internal server error"),
 	HTTP_MESSAGE_NOT_READABLE("KER-OTV-999", "HTTP Message Not Readable Exception"),

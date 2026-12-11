@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2018-2026 MOSIP.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 package io.mosip.kernel.otpmanager.test.service;
 
 import static org.junit.Assert.assertEquals;
@@ -17,7 +24,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -35,7 +42,7 @@ public class OtpValidatorServiceUnitTest {
     @Autowired
     private OtpValidatorServiceImpl validatorService;
 
-    @MockBean
+    @MockitoBean
     private OtpRepository repository;
 
     // Helper: precompute hashes used elsewhere in tests (same values as other tests)
@@ -79,7 +86,7 @@ public class OtpValidatorServiceUnitTest {
         var response = validatorService.validateOtp("testKey", "0000");
         // should increment attempt via updateData -> repository.createQueryUpdateOrDelete called at least once
         verify(repository, times(1)).createQueryUpdateOrDelete(anyString(), any());
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
     }
 
     @Test
@@ -96,7 +103,7 @@ public class OtpValidatorServiceUnitTest {
         var responseEntity = validatorService.validateOtp("testKey", "0000");
         // freeze path should call createQueryUpdateOrDelete twice: increment and then freeze
         verify(repository, times(2)).createQueryUpdateOrDelete(anyString(), any());
-        assertEquals(200, responseEntity.getStatusCodeValue());
+        assertEquals(200, responseEntity.getStatusCode().value());
     }
 
     @Test
@@ -115,7 +122,7 @@ public class OtpValidatorServiceUnitTest {
         var responseEntity = validatorService.validateOtp("testKey", "1234");
         // should delete by id because keyOtpHash equals entity.id
         verify(repository, times(1)).deleteById(anyString());
-        assertEquals(200, responseEntity.getStatusCodeValue());
+        assertEquals(200, responseEntity.getStatusCode().value());
         assertEquals("success", responseEntity.getBody().getStatus());
     }
 
@@ -131,7 +138,7 @@ public class OtpValidatorServiceUnitTest {
         when(repository.findFirstByRefIdOrderByGeneratedDtimesDesc(refIdHash)).thenReturn(Optional.of(entity));
 
         var responseEntity = validatorService.validateOtp("testKey", "1234");
-        assertEquals(200, responseEntity.getStatusCodeValue());
+        assertEquals(200, responseEntity.getStatusCode().value());
         // Should be failure and freezed message
         assertEquals("failure", responseEntity.getBody().getStatus());
     }
@@ -148,7 +155,7 @@ public class OtpValidatorServiceUnitTest {
         when(repository.findFirstByRefIdOrderByGeneratedDtimesDesc(refIdHash)).thenReturn(Optional.of(entity));
 
         var responseEntity = validatorService.validateOtp("testKey", "1234");
-        assertEquals(200, responseEntity.getStatusCodeValue());
+        assertEquals(200, responseEntity.getStatusCode().value());
         assertEquals("success", responseEntity.getBody().getStatus());
         verify(repository, times(1)).deleteById(anyString());
     }
@@ -157,19 +164,21 @@ public class OtpValidatorServiceUnitTest {
     public void testProxyForLocalProfile_successAndFailure() {
         // Force activeProfile to 'local' so validateOtp returns via proxyForLocalProfile
         ReflectionTestUtils.setField(validatorService, "activeProfile", "local");
+        ReflectionTestUtils.setField(validatorService, "proxyOtp", true);
         ReflectionTestUtils.setField(validatorService, "localOtp", "111111");
 
         // success case: otp matches localOtp
         var success = validatorService.validateOtp("anyKey", "111111");
-        assertEquals(200, success.getStatusCodeValue());
+        assertEquals(200, success.getStatusCode().value());
         assertEquals("success", success.getBody().getStatus());
 
         // failure case: otp does not match
         var fail = validatorService.validateOtp("anyKey", "000000");
-        assertEquals(200, fail.getStatusCodeValue());
+        assertEquals(200, fail.getStatusCode().value());
         assertEquals("failure", fail.getBody().getStatus());
 
         // reset activeProfile to avoid affecting other tests (optional)
+        ReflectionTestUtils.setField(validatorService, "proxyOtp", false);
         ReflectionTestUtils.setField(validatorService, "activeProfile", "test");
     }
 
@@ -209,6 +218,6 @@ public class OtpValidatorServiceUnitTest {
         var response = validatorService.validateOtp("testKey", "1234");
         // unFreezeKey should call updateData -> repository.createQueryUpdateOrDelete
         verify(repository, times(1)).createQueryUpdateOrDelete(anyString(), any());
-        assertEquals(200, response.getStatusCodeValue());
+        assertEquals(200, response.getStatusCode().value());
     }
 }

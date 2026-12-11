@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2018-2026 MOSIP.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 package io.mosip.kernel.otpmanager.service.impl;
 
 import java.time.LocalDateTime;
@@ -47,9 +54,6 @@ public class OtpGeneratorServiceImpl implements OtpGenerator<OtpGeneratorRequest
 	@Value("${mosip.kernel.otp.default-length}")
 	int otpLength;
 
-	@Value("${mosip.kernel.otp.mac-algorithm}")
-	String macAlgorithm;
-
 	@Value("${javax.persistence.jdbc.url}")
 	String jdbcUrl;
 	
@@ -81,7 +85,7 @@ public class OtpGeneratorServiceImpl implements OtpGenerator<OtpGeneratorRequest
 			response.setOtp(OtpStatusConstants.SET_AS_NULL_IN_STRING.getProperty());
 			response.setStatus(OtpStatusConstants.BLOCKED_USER.getProperty());
 		} else {
-			generatedOtp = otpProvider.computeOtp(otpDto.getKey(), otpLength, macAlgorithm);
+			generatedOtp = otpProvider.computeOtp(otpLength);
 			
 			if (entityOpt.isPresent()) {
 				otpRepository.delete(entityOpt.get());

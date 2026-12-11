@@ -3,33 +3,77 @@
 
 # OTP Manager
 
-## Overview
-The OTP Manager Service is a core component responsible for the secure generation, validation, and lifecycle management of One-Time Passwords (OTPs). It serves as a critical trust anchor for authentication flows within the MOSIP ecosystem, ensuring that OTPs are generated with high entropy and validated strictly against expiration and usage policies.
+Generates and validates one-time passwords for MOSIP. The OTP value is never stored in plaintext: the row id is `HMAC-SHA512(key:otp)` and the lookup key is `HMAC-SHA512(key)`.
+
+| | |
+|---|---|
+| Service | `kernel-otpmanager-service` `1.4.1-SNAPSHOT` |
+| Port / context | `8085` · `/v1/otpmanager` |
+| Stack | JDK 21 · Spring Boot **4.1.1** · Spring Cloud **2025.1.3** · springdoc **3.1.1** |
+| MOSIP libs | `kernel-core` and `kernel-auth-adapter` **1.4.1-SNAPSHOT** (no `kernel-bom`) |
+| License | MPL-2.0 · Copyright (c) 2018-2026 MOSIP |
+
+Hibernate DAO and the logger facade are inside `kernel-core`. JSON uses Jackson 2.22.3 (`com.fasterxml.jackson`).
+
+## Run locally
+
+From `kernel/kernel-otpmanager-service` (JDK 21 and Maven 3.9 on `PATH`). `kernel-core` and `kernel-auth-adapter` `1.4.1-SNAPSHOT` must already be in the local Maven repository.
+
+Windows:
+
+```bat
+run-local.bat init
+run-local.bat start
+run-local.bat smoke
+run-local.bat stop
+```
+
+Linux, macOS, Git Bash:
+
+```bash
+./run-local.sh init
+./run-local.sh start
+./run-local.sh smoke
+./run-local.sh stop
+```
+
+`all` runs init, tests, start, and smoke. `test` runs Maven tests. `docker` packages and runs the image. Optional environment: `PORT`, `SPRING_PROFILES_ACTIVE`, `SPRING_CLOUD_CONFIG_URI`, `SPRING_CLOUD_CONFIG_LABEL`.
+
+| URL | |
+|---|---|
+| Health | http://127.0.0.1:8085/v1/otpmanager/actuator/health |
+| Swagger (Authorize button) | http://127.0.0.1:8085/v1/otpmanager/swagger-ui/index.html |
+| OpenAPI | http://127.0.0.1:8085/v1/otpmanager/v3/api-docs |
+| Generate | `POST /v1/otpmanager/otp/generate` |
+| Validate | `GET /v1/otpmanager/otp/validate?key=&otp=` |
+
+Swagger UI shows **Authorize**. Paste `Bearer <token>` or the raw token the auth adapter expects. The header name is `Authorization`.
+
+The `local` profile accepts OTP `111111` (`local.env.otp`) without a real HMAC check. Logs and the pid file stay under `.local/` (gitignored).
+
+## Build
+
+```bash
+cd kernel/kernel-otpmanager-service
+mvn clean install -Dgpg.skip=true
+```
+
+JaCoCo fails the build below **90%** instruction and line coverage on controllers, services, and `util`. Config, dto, entity, exception, constant, repository, and the Boot application class are excluded. `git-commit-id-plugin` writes `service-git.properties` into the jar.
 
 ## Features
-- **OTP Generation**: Supports numeric and alphanumeric OTPs with configurable length.
-- **OTP Validation**: Validates OTPs against the generating key, ensuring they are used within the allowed time window.
-- **Configurable Policies**: Allows configuration of OTP expiry time, freeze time, and max validation attempts.
-- **Notification Integration**: Can trigger SMS/Email notifications (via integration with other services).
-- **Security**: Implements throttling and account freeze mechanisms to prevent brute-force attacks.
 
-## Services
-- **kernel-otpmanager-service**: The core microservice that exposes REST APIs for generating and validating OTPs.
-
-> **Note**: Use Mosip Auth Adapter for authentication and authorization to access the REST APIs.
-
-## Local Setup
-There are three ways to set up the OTP Manager service locally:
-1. [Local Deployment](#local-deployment) (Running the JAR file)
-2. [Local Setup using docker image](#local-setup-using-docker-image)
-3. [Local Setup by building docker image](#local-setup-by-building-docker-image)
+- OTP from `SecureRandom`, with configurable length, character set, expiry, freeze time, and max validation attempts.
+- Key freeze after repeated failures.
+- Auth adapter roles on both endpoints.
+- SMS/email is done by other MOSIP services; this service only issues and checks the OTP.
 
 ## Pre-requisites
-- JDK 21 or higher
+
+- JDK 21
 - Maven 3.9.x
-- PostgreSQL 10 or higher
-- Docker (for Docker-based setup)
-- Build and run config server (refer to [MOSIP Configuration](https://github.com/mosip/mosip-config/blob/master/README.md) for more details)
+- PostgreSQL 10 or higher for a non-local profile
+- Docker, only for the docker command
+- Config server when not using the `local` profile
 
 ## Database Setup
 The OTP Manager service requires a PostgreSQL database.
@@ -59,12 +103,68 @@ The OTP Manager service requires a PostgreSQL database.
 ## Configurations
 The service configuration can be found in `kernel/kernel-otpmanager-service/src/main/resources/application-local.properties`. Key configurations include:
 
-- `mosip.kernel.otp.default-length`: Default length of the OTP (e.g., 6).
+- `mosip.kernel.otp.default-length`: OTP length used when generating (e.g., 6). Must sit between min and max.
+- `mosip.kernel.otp.min-length` / `mosip.kernel.otp.max-length`: Allowed OTP length range (default 1 and 9).
+- `mosip.kernel.otp.charset`: Characters drawn for each position (default `0123456789`). Do not repeat a character. Validation accepts only this set.
 - `mosip.kernel.otp.expiry-time`: Time in seconds before an OTP expires.
 - `mosip.kernel.otp.key-freeze-time`: Time in seconds to freeze a key after multiple failed attempts.
 - `mosip.kernel.otp.validation-attempt-threshold`: Number of allowed validation attempts before blocking.
 - `mosip.kernel.otp.min-key-length`: Minimum length of the key.
 - `mosip.kernel.otp.max-key-length`: Maximum length of the key.
+
+## Secure OTP
+
+The code is drawn with `SecureRandom`. Each character is chosen on its own from `mosip.kernel.otp.charset`. The caller key and the clock are not inputs, so knowing a phone number, email, UIN, or the time of the call does not let anyone compute the OTP. Each worker thread keeps its own `SecureRandom` and reuses it.
+
+What is stored is only two hashes:
+
+| Column | Value |
+|---|---|
+| `ref_id` | `HMAC-SHA512(key)` |
+| `id` | `HMAC-SHA512(key:otp)` |
+
+A copy of the table does not contain the OTP. Validate looks up `ref_id`, checks expiry, freeze, and the attempt count, compares `HMAC-SHA512(key:otp)`, and deletes the row on success.
+
+Guessing only works by calling validate. Three controls bound that:
+
+| Control | Default | Effect |
+|---|---|---|
+| `default-length` + `charset` | 6 digits | 1,000,000 possible values |
+| `validation-attempt-threshold` | 3 | The 4th failure freezes the key |
+| `expiry-time` | 120 seconds | The code dies when the window ends |
+| `key-freeze-time` | 7200 seconds | Frozen key cannot generate or validate |
+
+Six digits and 3 tries is about a 0.0003% chance per issued OTP. That is the usual bar for a code a person types. Raising the length or the alphabet is what makes it harder. A different hash or cipher does not, because the value is already random.
+
+Set min, max, and the generated length to the same number so a shorter guess is rejected. List each character in `charset` once. A repeat makes that character more likely.
+
+**8-digit numeric** (100 million values, still easy to type):
+
+```properties
+mosip.kernel.otp.default-length=8
+mosip.kernel.otp.min-length=8
+mosip.kernel.otp.max-length=8
+mosip.kernel.otp.charset=0123456789
+mosip.kernel.otp.expiry-time=60
+mosip.kernel.otp.validation-attempt-threshold=3
+mosip.kernel.otp.key-freeze-time=7200
+```
+
+**8-character alphabet** (about 1.1 trillion values). `0`, `O`, `1`, and `I` are left out so the code is easier to read:
+
+```properties
+mosip.kernel.otp.default-length=8
+mosip.kernel.otp.min-length=8
+mosip.kernel.otp.max-length=8
+mosip.kernel.otp.charset=23456789ABCDEFGHJKLMNPQRSTUVWXYZ
+mosip.kernel.otp.expiry-time=60
+mosip.kernel.otp.validation-attempt-threshold=3
+mosip.kernel.otp.key-freeze-time=7200
+```
+
+The `local` profile accepts `111111` (`local.env.otp`) while `mosip.kernel.auth.proxy-otp` is `true`. Set that property to `false` and restart to validate the code returned by generate. Use that profile only on a workstation.
+
+The `local` profile also skips the authmanager token check (`mosip.global.end-points=/**`). Generate and validate do not need an `Authorization` header. Any other profile still requires a token whose roles match `mosip.role.kernel.postotpgenerate` and `mosip.role.kernel.getotpvalidate`.
 
 ## Local Deployment
 
@@ -77,45 +177,18 @@ Before running this service, make sure the config service is running.
    mvn clean install -Dgpg.skip=true
    ```
 
-2. **Download Auth Adapter (Optional)**
-   If you need to use a specific version of the auth adapter or want to manage it separately, download it from Maven Central:
+2. **Run the Service**
 
-   - **Maven Central**: [kernel-auth-adapter](https://search.maven.org/search?q=g:io.mosip.kernel%20AND%20a:kernel-auth-adapter)
-   - **Direct Download**: Replace `VERSION` with the desired version (e.g., `1.2.0.1`)
-     ```text
-     https://repo1.maven.org/maven2/io/mosip/kernel/kernel-auth-adapter/{VERSION}/kernel-auth-adapter-{VERSION}.jar
-     ```
+   `kernel-auth-adapter` **1.4.1-SNAPSHOT** is a dependency in `kernel/kernel-otpmanager-service/pom.xml` and is packaged inside the jar. The image does not download it.
 
-   ```bash
-   # Create lib directory
-   mkdir -p kernel/kernel-otpmanager-service/lib
-   
-   # Download auth adapter from Maven Central (replace VERSION with the desired version, e.g., 1.2.0.1)
-   cd kernel/kernel-otpmanager-service/lib
-   wget https://repo1.maven.org/maven2/io/mosip/kernel/kernel-auth-adapter/{VERSION}/kernel-auth-adapter-{VERSION}.jar -O kernel-auth-adapter.jar
-   ```
+   JVM flags for a cluster install are `additionalResources.javaOpts` in `helm/otpmanager/values.yaml`. The chart passes that string as `JDK_JAVA_OPTIONS`.
 
-   Or using curl:
-   ```bash
-   curl -o kernel-auth-adapter.jar https://repo1.maven.org/maven2/io/mosip/kernel/kernel-auth-adapter/{VERSION}/kernel-auth-adapter-{VERSION}.jar
-   ```
-
-3. **Run the Service**
-   Navigate to the service directory and run the application.
-
-   **If you downloaded auth adapter manually:**
    ```bash
    cd kernel/kernel-otpmanager-service
-   java -jar -Dloader.path=./lib -Dspring.profiles.active=local target/kernel-otpmanager-service-*.jar
+   java -Dspring.profiles.active=local -jar target/kernel-otpmanager-service-*.jar
    ```
 
-   **If using built-in dependency (default):**
-   ```bash
-   cd kernel/kernel-otpmanager-service
-   java -jar -Dspring.profiles.active=local target/kernel-otpmanager-service-*.jar
-   ```
-
-> **Note**: Ensure the config server is running before starting the service. The auth adapter JAR is included as a dependency in the project by default, but you can also download it manually from Maven Central and specify it using `-Dloader.path` if needed.
+The config server must be running before a non-local profile starts. `kernel-auth-adapter` **1.4.1-SNAPSHOT** is already inside the jar.
 
 ## Local Setup using docker image
 1. Pull the docker image from the docker hub:

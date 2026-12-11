@@ -18,3 +18,11 @@ tmp/
 local.properties
 .loadpath
 .DS_Store
+
+# Local run artifacts (run-local.bat / run-local.sh) — never commit
+.local/
+.idea/
+*.log
+*/.classpath
+*/.project
+*/.settings/
