@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2018-2026 MOSIP.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 package io.mosip.kernel.otpmanager.util;
 
 import java.security.NoSuchAlgorithmException;
@@ -14,7 +21,6 @@ import org.springframework.stereotype.Component;
 import io.mosip.kernel.core.exception.BaseUncheckedException;
 import io.mosip.kernel.core.exception.ServiceError;
 import io.mosip.kernel.core.util.HMACUtils2;
-import io.mosip.kernel.core.util.StringUtils;
 import io.mosip.kernel.otpmanager.constant.OtpErrorConstants;
 import io.mosip.kernel.otpmanager.exception.OtpInvalidArgumentException;
 
@@ -36,6 +42,16 @@ public class OtpManagerUtils {
 
 	@Value("${mosip.kernel.otp.max-key-length}")
 	String keyMaxLength;
+
+	/** Same bounds and alphabet as {@link OtpProvider}. */
+	@Value("${mosip.kernel.otp.min-length:1}")
+	private int minOtpLength = 1;
+
+	@Value("${mosip.kernel.otp.max-length:9}")
+	private int maxOtpLength = 9;
+
+	@Value("${mosip.kernel.otp.charset:0123456789}")
+	private String charset = "0123456789";
 	
 	private static final String KEY_OTP_SEPARATOR = ":";
 
@@ -85,13 +101,29 @@ public class OtpManagerUtils {
 			validationErrorsList.add(new ServiceError(OtpErrorConstants.OTP_VAL_INVALID_OTP_INPUT.getErrorCode(),
 					OtpErrorConstants.OTP_VAL_INVALID_OTP_INPUT.getErrorMessage()));
 		}
-		if ((otp != null) && (!StringUtils.isNumeric(otp))) {
+		if (otp != null && !otp.isEmpty() && !matchesCharset(otp)) {
 			validationErrorsList.add(new ServiceError(OtpErrorConstants.OTP_VAL_ILLEGAL_OTP_INPUT.getErrorCode(),
 					OtpErrorConstants.OTP_VAL_ILLEGAL_OTP_INPUT.getErrorMessage()));
 		}
 		if (!validationErrorsList.isEmpty()) {
 			throw new OtpInvalidArgumentException(validationErrorsList);
 		}
+	}
+
+	/**
+	 * @param otp candidate OTP
+	 * @return true when every character is in {@code mosip.kernel.otp.charset} and the length is inside the configured bounds
+	 */
+	private boolean matchesCharset(String otp) {
+		if (charset == null || otp.length() < minOtpLength || otp.length() > maxOtpLength) {
+			return false;
+		}
+		for (int i = 0; i < otp.length(); i++) {
+			if (charset.indexOf(otp.charAt(i)) < 0) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public static String getKeyOtpHash(String key, String otp) {

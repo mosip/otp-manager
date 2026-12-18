@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "OTP Manager",
+    "description": "Sample calls for kernel-otpmanager-service.\n\nLocal profile (`run-local`, port 8085, context /v1/otpmanager):\n- Generate returns a random OTP and status GENERATION_SUCCESSFUL.\n- Validate accepts OTP 111111 for any key (local.env.otp). A wrong code returns failure.\n- Key length must be 3 to 64. The default OTP alphabet is digits.\n\nThe local profile does not need `token`. On any other profile, set `token` to the raw token or `Bearer <token>`.\n\nImport `otp-manager.local.postman_environment.json` and select it before Send.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8085/v1/otpmanager" },
+    { "key": "key", "value": "user@example.com" },
+    { "key": "otp", "value": "111111" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "Authorization", "type": "string" },
+      { "key": "value", "value": "{{token}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Actuator health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health",
+            "description": "Expect HTTP 200 and status UP. The local database component is H2."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "OTP",
+      "item": [
+        {
+          "name": "Generate OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"io.mosip.kernel.otp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"2026-12-11T08:30:00.000Z\",\n  \"request\": {\n    \"key\": \"{{key}}\"\n  }\n}\n",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/otp/generate",
+            "description": "Sample success body. response.otp is the code. response.status is GENERATION_SUCCESSFUL.\n\nThe value is not stored in plaintext. Copy response.otp into the environment variable `otp` before Validate, except on the local profile where 111111 is accepted."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"io.mosip.kernel.otp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"2026-12-11T08:30:00.000Z\",\n  \"request\": {\n    \"key\": \"user@example.com\"\n  }\n}\n"
+                },
+                "url": { "raw": "{{baseUrl}}/otp/generate" }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"io.mosip.kernel.otp\",\n  \"version\": \"1.0\",\n  \"responsetime\": \"2026-12-11T08:30:01.000Z\",\n  \"response\": {\n    \"otp\": \"482913\",\n    \"status\": \"GENERATION_SUCCESSFUL\"\n  },\n  \"errors\": null\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "Generate OTP - key too short",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"io.mosip.kernel.otp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"2026-12-11T08:30:00.000Z\",\n  \"request\": {\n    \"key\": \"ab\"\n  }\n}\n",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/otp/generate",
+            "description": "Key length must be 3 to 64. Expect HTTP 200 with errors[].errorCode KER-OTG-001."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate OTP - empty key",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"io.mosip.kernel.otp\",\n  \"version\": \"1.0\",\n  \"requesttime\": \"2026-12-11T08:30:00.000Z\",\n  \"request\": {\n    \"key\": \"\"\n  }\n}\n",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/otp/generate",
+            "description": "Empty key. Expect HTTP 200 with errors[].errorCode KER-OTG-001."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate OTP - local success",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/otp/validate?key={{key}}&otp=111111",
+              "host": ["{{baseUrl}}"],
+              "path": ["otp", "validate"],
+              "query": [
+                { "key": "key", "value": "{{key}}" },
+                { "key": "otp", "value": "111111", "description": "Accepted on the local profile only." }
+              ]
+            },
+            "description": "Local profile only. Any key with otp=111111 returns status success and message VALIDATION_SUCCESSFUL."
+          },
+          "response": [
+            {
+              "name": "Local success",
+              "originalRequest": {
+                "method": "GET",
+                "url": { "raw": "{{baseUrl}}/otp/validate?key=user@example.com&otp=111111" }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": null,\n  \"version\": null,\n  \"responsetime\": \"2026-12-11T08:30:02.000Z\",\n  \"response\": {\n    \"status\": \"success\",\n    \"message\": \"VALIDATION_SUCCESSFUL\"\n  },\n  \"errors\": null\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "Validate OTP - generated code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/otp/validate?key={{key}}&otp={{otp}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["otp", "validate"],
+              "query": [
+                { "key": "key", "value": "{{key}}" },
+                { "key": "otp", "value": "{{otp}}", "description": "Paste the otp from Generate OTP." }
+              ]
+            },
+            "description": "Use the same key that was sent to Generate, and the otp from that response. Success deletes the stored row. A second call with the same code fails."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate OTP - wrong code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/otp/validate?key={{key}}&otp=000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["otp", "validate"],
+              "query": [
+                { "key": "key", "value": "{{key}}" },
+                { "key": "otp", "value": "000000" }
+              ]
+            },
+            "description": "On the local profile 000000 is not 111111, so status is failure and message is VALIDATION_UNSUCCESSFUL. On other profiles the same body is returned when the code does not match, until the attempt limit freezes the key."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate OTP - empty key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/otp/validate?key=&otp=123456",
+              "host": ["{{baseUrl}}"],
+              "path": ["otp", "validate"],
+              "query": [
+                { "key": "key", "value": "" },
+                { "key": "otp", "value": "123456" }
+              ]
+            },
+            "description": "Empty key. Expect HTTP 200 with errors[].errorCode KER-OTV-001. The local profile short-circuits this check and treats any non-111111 value as a failed validation."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Docs",
+      "item": [
+        {
+          "name": "OpenAPI document",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs",
+            "description": "OpenAPI JSON. Swagger UI is {{baseUrl}}/swagger-ui/index.html."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
