@@ -1,6 +1,6 @@
 THIRD-PARTY-NOTICES
 
-Direct and notable runtime dependencies of kernel-otpmanager-service 1.4.1-SNAPSHOT.
+Direct and notable runtime dependencies of kernel-otpmanager-service 1.4.0-SNAPSHOT.
 Resolved 2026-12-11 with `mvn dependency:list` (Boot parent 4.1.1, no kernel-bom).
 
 ================================================================================
@@ -70,7 +70,7 @@ Homepage: https://projectlombok.org/
 
 ================================================================================
 Package: MOSIP kernel-core and kernel-auth-adapter
-Version: 1.4.1-SNAPSHOT
+Version: 1.4.0-SNAPSHOT
 License: Mozilla Public License 2.0
 Notes: Hibernate DAO and the logger facade live in kernel-core.
        kernel-bom, kernel-dataaccess-hibernate, and kernel-logger-logback

@@ -17,6 +17,6 @@ Third-party attributions (versions resolved 2026-12-11):
 - Micrometer 1.17.1, Prometheus client 1.7.0 — Apache License 2.0
 - springdoc-openapi 3.1.1, Swagger UI webjar 5.32.14, swagger-core 2.2.55 — Apache License 2.0
 - Lombok 1.18.48 — MIT
-- kernel-core and kernel-auth-adapter 1.4.1-SNAPSHOT — MPL-2.0
+- kernel-core and kernel-auth-adapter 1.4.0-SNAPSHOT — MPL-2.0
 
 License texts are in the licenses/ directory and in THIRD-PARTY-NOTICES.txt.

@@ -14,7 +14,7 @@ OtpmanagerBootApplication          @Profile("!test")
 └── config/                        SwaggerConfig Authorize · ReqResFilter
 ```
 
-pom: `kernel-core` · `kernel-auth-adapter` 1.4.1-SNAPSHOT · `spring-boot-jackson2` · no `kernel-bom` · ZIP
+pom: `kernel-core` · `kernel-auth-adapter` 1.4.0-SNAPSHOT · `spring-boot-jackson2` · no `kernel-bom` · ZIP
 run: `mvn clean install "-Dgpg.skip=true"` · `run-local.bat|sh` `init|start|smoke|stop|test|all|docker`
 local: `:8085` `/v1/otpmanager` · OTP `111111` · health `/v1/otpmanager/actuator/health` · swagger `/v1/otpmanager/swagger-ui/index.html`
 do not change `run-local.sh` `IMAGE` or `CONTEXT`

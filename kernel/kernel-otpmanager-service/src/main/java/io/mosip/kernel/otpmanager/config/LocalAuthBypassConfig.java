@@ -39,7 +39,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * profile.
  * </p>
  *
- * @since 1.4.1
+ * @since 1.4.0
  */
 @Configuration
 @Profile("local")
