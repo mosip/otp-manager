@@ -1,7 +1,14 @@
+/*
+ * Copyright (c) 2018-2026 MOSIP.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 package io.mosip.kernel.otpmanager.dto;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import io.mosip.kernel.otpmanager.dto.GenerationDTOValidationLevels.InvalidLengthValidationLevel;
 import io.mosip.kernel.otpmanager.dto.GenerationDTOValidationLevels.NullEmptyValidationLevel;

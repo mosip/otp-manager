@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2018-2026 MOSIP.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 package io.mosip.kernel.otpmanager.service.impl;
 
 import java.time.LocalDateTime;
@@ -37,9 +44,9 @@ import io.mosip.kernel.otpmanager.util.OtpManagerUtils;
 @Service
 public class OtpValidatorServiceImpl implements OtpValidator<ResponseEntity<OtpValidatorResponseDto>> {
 	
-	private static final String UPDATE_VALIDATION_RETRY_COUNT_QUERY = "%s %s SET validation_retry_count = :newNumOfAttempt,upd_dtimes = :newValidationTime WHERE refId=:refId";
+	private static final String UPDATE_VALIDATION_RETRY_COUNT_QUERY = "%s %s SET validationRetryCount = :newNumOfAttempt, updatedDtimes = :newValidationTime WHERE refId=:refId";
 
-	private static final String UPDATE_STATUS_CODE_AND_RETRY_COUNT_QUERY = "%s %s SET status_code = :newOtpStatus, validation_retry_count = :newNumOfAttempt, upd_dtimes = :newValidationTime WHERE refId=:refId";
+	private static final String UPDATE_STATUS_CODE_AND_RETRY_COUNT_QUERY = "%s %s SET statusCode = :newOtpStatus, validationRetryCount = :newNumOfAttempt, updatedDtimes = :newValidationTime WHERE refId=:refId";
 
 	/**
 	 * The reference that autowires OtpRepository.
@@ -80,8 +87,8 @@ public class OtpValidatorServiceImpl implements OtpValidator<ResponseEntity<OtpV
 	@Override
 	public ResponseEntity<OtpValidatorResponseDto> validateOtp(String key, String otp) {
 		ResponseEntity<OtpValidatorResponseDto> validationResponseEntity;
-		if(activeProfile.equalsIgnoreCase("local")) {
-		return proxyForLocalProfile(otp);
+		if (activeProfile.equalsIgnoreCase("local") && proxyOtp) {
+			return proxyForLocalProfile(otp);
 		}
 		// This method validates the input parameters.
 		otpUtils.validateOtpRequestArguments(key, otp);

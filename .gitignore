@@ -23,7 +23,11 @@ local.properties
 .DS_Store
 test.txt
 .idea/
-.settings/
+.local/
+kernel/kernel-otpmanager-service/.local/
+*/.classpath
+*/.project
+*/.settings/
 .sonarlint/
 .recommenders/
 /.recommenders/

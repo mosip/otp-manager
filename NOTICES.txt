@@ -1,28 +1,22 @@
 MOSIP
-Copyright (c) 2022 Modular Open Source Identity Platform
+Copyright (c) 2018-2026 Modular Open Source Identity Platform
 
 This product includes software developed at
 The Apache Software Foundation (https://www.apache.org/).
 
-Third-party attributions:
+Third-party attributions (versions resolved 2026-12-11):
 
-- Portions of this software are licensed under the Apache License 2.0
-  and include NOTICE information from their original authors.
-  Attribution is hereby retained for the following components:
+- Spring Boot 4.1.1, Spring Framework 7.0.9, Spring Security 7.1.1,
+  Spring Cloud 2025.1.3 (config client 5.0.5) — Apache License 2.0
+- Jackson 2.22.3 (annotations 2.22), package com.fasterxml.jackson — Apache License 2.0
+- Tomcat embed 11.0.24 — Apache License 2.0
+- Logback 1.5.38, SLF4J 2.0.18 — EPL-1.0 / MIT
+- Hibernate ORM 7.4.5.Final, Hibernate Validator 9.1.3.Final — LGPL-2.1
+- HikariCP 7.0.2 — Apache License 2.0
+- PostgreSQL JDBC 42.7.13 — BSD 2-Clause
+- Micrometer 1.17.1, Prometheus client 1.7.0 — Apache License 2.0
+- springdoc-openapi 3.1.1, Swagger UI webjar 5.32.14, swagger-core 2.2.55 — Apache License 2.0
+- Lombok 1.18.48 — MIT
+- kernel-core and kernel-auth-adapter 1.4.1-SNAPSHOT — MPL-2.0
 
-    • Spring Boot & Spring Security
-    • SpringDoc OpenAPI (UI & Maven Plugin)
-    • JSON-Simple
-    • Central Publishing Maven Plugin (Sonatype)
-    • Git Commit ID Maven Plugin
-    • Apache Maven Plugins
-      (maven-surefire-plugin, maven-gpg-plugin,
-       maven-javadoc-plugin, maven-source-plugin)
-
-  These components retain their respective copyrights and
-  NOTICE obligations under the Apache License 2.0.
-
-All other included third-party software components are licensed under
-licenses that do not require NOTICE attribution (PostgreSQL, EPL-2.0,
-MIT, BSD, ISC, or similar permissive licenses). Their license texts
-are provided in the accompanying LICENSE and THIRD-PARTY-NOTICES files.
+License texts are in the licenses/ directory and in THIRD-PARTY-NOTICES.txt.
