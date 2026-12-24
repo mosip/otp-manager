@@ -7,17 +7,17 @@ Generates and validates one-time passwords for MOSIP. The OTP value is never sto
 
 | | |
 |---|---|
-| Service | `kernel-otpmanager-service` `1.4.0-SNAPSHOT` |
+| Service | `kernel-otpmanager-service` (version in `kernel/kernel-otpmanager-service/pom.xml`) |
 | Port / context | `8085` · `/v1/otpmanager` |
 | Stack | JDK 21 · Spring Boot **4.1.1** · Spring Cloud **2025.1.3** · springdoc **3.1.1** |
-| MOSIP libs | `kernel-core` and `kernel-auth-adapter` **1.4.0-SNAPSHOT** (no `kernel-bom`) |
+| MOSIP libs | `kernel-core` and `kernel-auth-adapter` from [mosip/commons](https://github.com/mosip/commons) `release-1.4.x` (no `kernel-bom`) |
 | License | MPL-2.0 · Copyright (c) 2018-2026 MOSIP |
 
 Hibernate DAO and the logger facade are inside `kernel-core`. JSON uses Jackson 2.22.3 (`com.fasterxml.jackson`).
 
 ## Run locally
 
-From `kernel/kernel-otpmanager-service` (JDK 21 and Maven 3.9 on `PATH`). `kernel-core` and `kernel-auth-adapter` `1.4.0-SNAPSHOT` must already be in the local Maven repository.
+From `kernel/kernel-otpmanager-service` (JDK 21 and Maven 3.9 on `PATH`). `kernel-core` and `kernel-auth-adapter` (versions in `pom.xml`, from `mosip/commons` `release-1.4.x`) must already be in the local Maven repository.
 
 Windows:
 
@@ -179,7 +179,7 @@ Before running this service, make sure the config service is running.
 
 2. **Run the Service**
 
-   `kernel-auth-adapter` **1.4.0-SNAPSHOT** is a dependency in `kernel/kernel-otpmanager-service/pom.xml` and is packaged inside the jar. The image does not download it.
+   `kernel-auth-adapter` is a dependency in `kernel/kernel-otpmanager-service/pom.xml` and is packaged inside the jar. The image does not download it.
 
    JVM flags for a cluster install are `additionalResources.javaOpts` in `helm/otpmanager/values.yaml`. The chart passes that string as `JDK_JAVA_OPTIONS`.
 
@@ -188,7 +188,7 @@ Before running this service, make sure the config service is running.
    java -Dspring.profiles.active=local -jar target/kernel-otpmanager-service-*.jar
    ```
 
-The config server must be running before a non-local profile starts. `kernel-auth-adapter` **1.4.0-SNAPSHOT** is already inside the jar.
+The config server must be running before a non-local profile starts. `kernel-auth-adapter` is already inside the jar.
 
 ## Local Setup using docker image
 1. Pull the docker image from the docker hub:
