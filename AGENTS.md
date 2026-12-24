@@ -9,7 +9,7 @@ OTP generate/validate · JDK21 · Boot 4.1.1
 ├── helm/              chart
 ├── deploy/            cluster
 ├── db_scripts/        schema otp
-├── db_upgrade_scripts/  1.2.0.x → 1.3.0
+├── db_upgrade_scripts/  1.2.0.x → 1.3.0 → 1.4.0-B1
 ├── licenses/          Apache-2.0 · EPL-2.0 · PostgreSQL
 └── doc/               Postman collection + local environment
 ```
